@@ -41,10 +41,12 @@ window#waybar {
 #submap,
 #privacy,
 #tray,
+#systemd-failed-units,
 #custom-stats,
 #language,
 #backlight,
 #pulseaudio,
+#power-profiles-daemon,
 #battery,
 #clock,
 #custom-power {
@@ -111,6 +113,18 @@ window#waybar {
 #custom-power {
   color: #f38ba8;
 } /* Red Power Button */
+#systemd-failed-units {
+  color: #f38ba8;
+}
+#power-profiles-daemon.power-saver {
+  color: #a6e3a1;
+}
+#power-profiles-daemon.balanced {
+  color: #89b4fa;
+}
+#power-profiles-daemon.performance {
+  color: #f38ba8;
+}
 
 /* --- BATTERY STATES --- */
 #battery.charging,

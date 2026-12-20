@@ -633,14 +633,14 @@ hl.window_rule({
 	match = {
 		tag = "browser",
 	},
-	opacity = "0.99 0.8",
+	opacity = "1.0 1.0",
 })
 
 hl.window_rule({
 	match = {
 		tag = "projects",
 	},
-	opacity = "0.9 0.8",
+	opacity = "1.0 1.0",
 })
 
 hl.window_rule({

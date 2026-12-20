@@ -7,7 +7,8 @@
     "modules-left": [
         "custom/switcher", // NEW: Ubuntu Logo App Switcher
         "idle_inhibitor",
-        "network#speed",
+        "power-profiles-daemon",
+        "systemd-failed-units",
         "hyprland/window"
     ],
     "modules-center": [
@@ -17,7 +18,6 @@
         "hyprland/submap",
         "privacy",
         "tray",
-        "custom/stats", 
         "hyprland/language",
         "backlight",
         "pulseaudio",
@@ -38,7 +38,7 @@
     // --- RIGHT SIDE ---
 
     "clock": {
-        "interval": 1,
+        "interval": 30,
         "format": " {:%I:%M %p}",
         "format-alt": " {:%I:%M %p  |  %A, %B %d, %Y}", 
         "tooltip-format": "<tt><small>{calendar}</small></tt>"
@@ -73,7 +73,7 @@
 
     // BRIGHTNESS: Scroll only
     "backlight": {
-        "interval": 2,
+        "interval": 10,
         "format": "{icon} {percent}%", 
         "format-icons": ["", "", "", "󰃝", "󰃞", "󰃟", "󰃠"],
         "on-click": "", 
@@ -104,23 +104,24 @@
         "tooltip-format": "Menu"
     },
 
-     "custom/stats": {
-         "format": "",
-         "tooltip": true,
-         "interval": 2,
-        // "exec": "echo '{\"text\": \"\", \"tooltip\": \"CPU: '\"$(top -bn1 | grep 'Cpu(s)' | awk '{print 100 - $8}')\"'%\\nRAM: '\"$(free -m | awk '/Mem:/ { printf(\"%3.1f%%\", $3/$2*100) }')\"'\\nTEMP: '\"$(sensors | grep 'Package id 0:' | awk '{print $4}')\"'\"}'",
-        "exec": "echo '{\"text\": \"\", \"tooltip\": \"CPU: '\"$(top -bn1 | grep 'Cpu(s)' | awk '{print 100 - $8}')\"'%\\nRAM: '\"$(free -m | awk '/Mem:/ { printf(\"%3.1f%%\", $3/$2*100) }')\"'\\nTEMP: '\"$(sensors | grep 'Tctl' | awk '{print $2}')\"'\"}'",
-         "return-type": "json",
-         "on-click": "gnome-system-monitor"
-     },
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+        "tooltip": true,
+        "format-icons": {
+            "default": "",
+            "performance": "",
+            "balanced": "",
+            "power-saver": ""
+        }
+    },
 
-    "network#speed": {
-        "interval": 1,
-        "format-wifi": "{icon}  {bandwidthUpBytes}  {bandwidthDownBytes}",
-        "format-ethernet": "󰌘  {bandwidthUpBytes}  {bandwidthDownBytes}",
-        "format-disconnected": "󰌙",
-        "min-length": 24,
-        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
+    "systemd-failed-units": {
+        "hide-on-ok": true,
+        "format": "✗ {nr_failed}",
+        "format-ok": "✓",
+        "system": true,
+        "user": true
     },
 
     "hyprland/window": { "format": "{}", "max-length": 40 },
@@ -239,7 +240,27 @@
 //         "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
 //     },
 //
-//     "hyprland/window": { "format": "{}", "max-length": 40 },
+//     "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+        "tooltip": true,
+        "format-icons": {
+            "default": "",
+            "performance": "",
+            "balanced": "",
+            "power-saver": ""
+        }
+    },
+
+    "systemd-failed-units": {
+        "hide-on-ok": true,
+        "format": "✗ {nr_failed}",
+        "format-ok": "✓",
+        "system": true,
+        "user": true
+    },
+
+    "hyprland/window": { "format": "{}", "max-length": 40 },
 //     "hyprland/submap": { "format": "<span style=\"italic\">⚠️ {}</span>", "tooltip": false },
 //     "tray": { "icon-size": 18, "spacing": 4 },
 //

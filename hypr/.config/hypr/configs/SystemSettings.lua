@@ -85,7 +85,7 @@ hl.config({
 		disable_hyprland_logo = true,
 		-- vfr = true
 		vrr = 0,
-		mouse_move_enables_dpms = true,
+		mouse_move_enables_dpms = false,
 		enable_swallow = false,
 		swallow_regex = "^(kitty)$",
 		focus_on_activate = false,
@@ -109,7 +109,7 @@ hl.config({
 		force_zero_scaling = true,
 	},
 	render = {
-		direct_scanout = 0,
+		direct_scanout = 1,
 		cm_auto_hdr = 0,
 	},
 	cursor = {
