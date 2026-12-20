@@ -7,20 +7,22 @@ local TOUCHPAD_ENABLED = true
 
 -- for disabling Touchpad. hyprctl devices to get device name.
 
-hl.bind("XF86KbdLightOnOff", hl.dsp.exec_cmd("~/.config/hypr/scripts/BrightnessKbd.sh --inc"))
-hl.bind("xf86KbdBrightnessDown", hl.dsp.exec_cmd(scriptsDir .. "/BrightnessKbd.sh --dec"), { repeating = true })
-hl.bind("xf86KbdBrightnessUp", hl.dsp.exec_cmd(scriptsDir .. "/BrightnessKbd.sh --inc"), { repeating = true })
+hl.bind("XF86KbdLightOnOff", hl.dsp.exec_cmd(scriptsDir .. "/BrightnessKbd.sh --inc"), { locked = true })
+hl.bind("xf86KbdBrightnessDown", hl.dsp.exec_cmd(scriptsDir .. "/BrightnessKbd.sh --dec"), { locked = true, repeating = true })
+hl.bind("xf86KbdBrightnessUp", hl.dsp.exec_cmd(scriptsDir .. "/BrightnessKbd.sh --inc"), { locked = true, repeating = true })
 hl.bind("xf86Launch1", hl.dsp.exec_cmd("rog-control-center"))
 hl.bind("xf86Launch3", hl.dsp.exec_cmd("asusctl leds next"))
 hl.bind("xf86Launch4", hl.dsp.exec_cmd("asusctl profile next"))
-hl.bind("xf86MonBrightnessDown", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --dec"), { repeating = true })
-hl.bind("xf86MonBrightnessUp", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --inc"), { repeating = true })
-hl.bind("xf86TouchpadToggle", function()
+hl.bind("xf86MonBrightnessDown", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --dec"), { locked = true, repeating = true })
+hl.bind("xf86MonBrightnessUp", hl.dsp.exec_cmd(scriptsDir .. "/Brightness.sh --inc"), { locked = true, repeating = true })
+local function toggle_touchpad()
 	TOUCHPAD_ENABLED = not TOUCHPAD_ENABLED
-	hl.exec_cmd("hyprctl keyword device:" .. Touchpad_Device .. ":enabled " .. tostring(TOUCHPAD_ENABLED))
+	hl.device({ name = Touchpad_Device, enabled = TOUCHPAD_ENABLED })
 	local state = TOUCHPAD_ENABLED and "Enabled" or "Disabled"
-	os.execute("notify-send -u low -i ~/.config/hypr/swaync/images/ja.png ' Touchpad' ' " .. state .. "'")
-end)
+	hl.exec_cmd("notify-send -u low -i ~/.config/hypr/swaync/images/ja.png ' Touchpad' ' " .. state .. "'")
+end
+
+hl.bind("xf86TouchpadToggle", toggle_touchpad, { description = "toggle touchpad" })
 
 -- Screenshot keybindings using F6 (no PrinSrc button)
 hl.bind(mainMod .. " + F6", hl.dsp.exec_cmd(scriptsDir .. "/ScreenShot.sh --now"))

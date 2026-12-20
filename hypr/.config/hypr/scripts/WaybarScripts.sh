@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Define the path to the config file
-config_file=$HOME/.config/hypr/configs/ENVariables.conf
+config_file=$HOME/.config/hypr/configs/ENVariables.lua
 
 # Check if the config file exists
 if [[ ! -f "$config_file" ]]; then
@@ -9,8 +9,8 @@ if [[ ! -f "$config_file" ]]; then
     exit 1
 fi
 
-# Process the config file in memory, removing the $ and fixing spaces
-config_content=$(sed 's/\$//g' "$config_file" | sed 's/ = /=/')
+# Extract variable assignments safely without executing Lua calls
+config_content=$(grep -E '^[[:space:]]*(edit|term|files|Search_Engine)[[:space:]]*=' "$config_file" | sed 's/[[:space:]]*=[[:space:]]*/=/')
 
 # Source the modified content directly from the variable
 eval "$config_content"
@@ -24,7 +24,7 @@ fi
 # Execute accordingly based on the passed argument
 launch_files() {
     if [[ -z "$files" ]]; then
-        notify-send -u low -i "$HOME/.config/hypr/swaync/images/error.png" "Waybar: files" "Set \$files in 01-UserDefaults.conf or install a default file manager."
+        notify-send -u low -i "$HOME/.config/hypr/swaync/images/error.png" "Waybar: files" "Set files in ENVariables.lua or install a default file manager."
         return 1
     fi
     eval "$files &"

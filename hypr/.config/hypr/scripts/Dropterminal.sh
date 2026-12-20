@@ -30,11 +30,9 @@
 #   4. Bind in Keybinds.lua:
 #        bind(mainMod .. " + grave", "pypr toggle term", "DropDown terminal")
 
-# Dynamically set rules for this specific special workspace
-hyprctl eval 'hl.config({ decoration = { blur = { special = false } } })' >/dev/null 2>&1
-hyprctl eval 'hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "wind", style = "slidevert" })' >/dev/null 2>&1
-hyprctl eval 'hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 5, bezier = "wind", style = "slidevert" })' >/dev/null 2>&1
-hyprctl eval 'hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 5, bezier = "wind", style = "slidevert" })' >/dev/null 2>&1
+# Disable special-workspace background blur for the dropdown terminal in one IPC call
+# (special:dropdown animation style "slidevert" is handled natively via hl.workspace_rule)
+hyprctl eval 'if hl.get_config("decoration.blur.special") then hl.config({ decoration = { blur = { special = false } } }) end' >/dev/null 2>&1
 
 # Check if kitty-dropterm exists
 if ! hyprctl clients -j | jq -e 'any(.[]; .class == "kitty-dropterm")' > /dev/null; then
@@ -70,8 +68,8 @@ if ! hyprctl clients -j | jq -e 'any(.[]; .class == "kitty-dropterm")' > /dev/nu
         x=$(( (lw - w) / 2 + mx ))
         y=$(( (lh - h) / 2 + my )) # Middle of the screen
         
-        hyprctl dispatch "hl.dsp.window.resize({ x = $w, y = $h, exact = true, window = 'class:kitty-dropterm' })" >/dev/null 2>&1
-        hyprctl dispatch "hl.dsp.window.move({ x = $x, y = $y, exact = true, window = 'class:kitty-dropterm' })" >/dev/null 2>&1
+        hyprctl dispatch "hl.dsp.window.resize({ x = $w, y = $h, relative = false, window = 'class:kitty-dropterm' })" >/dev/null 2>&1
+        hyprctl dispatch "hl.dsp.window.move({ x = $x, y = $y, relative = false, window = 'class:kitty-dropterm' })" >/dev/null 2>&1
     fi
 else
     # Window already exists, so we manually toggle the special workspace natively

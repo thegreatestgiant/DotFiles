@@ -94,7 +94,7 @@ hl.window_rule({
 	match = {
 		title = "^(KooL Hyprland Settings)$",
 	},
-	tag = "+KooL_Settings",
+	tag = "+KooL-Settings",
 })
 
 hl.window_rule({
@@ -224,7 +224,7 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		class = "^(steam_app_\\\\d+)$",
+		class = "^(steam_app_\\d+)$",
 	},
 	tag = "+games",
 })
@@ -314,7 +314,7 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		class = "^(gnome-disks|wihotspot(-gui)?)$",
+		class = "^(gnome-disks)$",
 	},
 	tag = "+settings",
 })
@@ -425,21 +425,24 @@ hl.window_rule({
 		tag = "multimedia",
 	},
 	no_blur = true,
-	opacity = 1.0,
+	opacity = "0.94 0.86",
 })
 
--- POSITION
+-- POSITION & FLOAT & SIZE (consolidated per tag/app)
 hl.window_rule({
 	match = {
 		tag = "KooL_Cheat",
 	},
+	float = true,
 	center = true,
+	size = "(monitor_w*0.65) (monitor_h*0.9)",
 })
 
 hl.window_rule({
 	match = {
 		tag = "KooL-Settings",
 	},
+	float = true,
 	center = true,
 })
 
@@ -466,25 +469,12 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		class = "^([Ff]erdium)$",
-	},
-	center = true,
-})
-
--- FLOAT
-hl.window_rule({
-	match = {
-		tag = "KooL_Cheat",
-	},
-	float = true,
-})
-
-hl.window_rule({
-	match = {
 		tag = "wallpaper",
 	},
 	float = true,
 	center = true,
+	opacity = "0.9 0.7",
+	size = "(monitor_w*0.7) (monitor_h*0.7)",
 })
 
 hl.window_rule({
@@ -493,6 +483,8 @@ hl.window_rule({
 	},
 	float = true,
 	center = true,
+	opacity = "0.8 0.7",
+	size = "(monitor_w*0.7) (monitor_h*0.7)",
 })
 
 hl.window_rule({
@@ -501,26 +493,12 @@ hl.window_rule({
 	},
 	float = true,
 	center = true,
-})
-
-hl.window_rule({
-	match = {
-		tag = "KooL-Settings",
-	},
-	float = true,
-	center = true,
+	opacity = "0.82 0.75",
 })
 
 hl.window_rule({
 	match = {
 		class = "([Zz]oom|onedriver|onedriver-launcher)",
-	},
-	float = true,
-})
-
-hl.window_rule({
-	match = {
-		class = "(org.gnome.Calculator|qalculate-gtk)",
 	},
 	float = true,
 })
@@ -534,7 +512,7 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		class = "^([Qq]alculate-gtk)$",
+		class = "(org.gnome.Calculator|^[Qq]alculate-gtk$)",
 	},
 	float = true,
 })
@@ -544,6 +522,8 @@ hl.window_rule({
 		class = "^([Ff]erdium)$",
 	},
 	float = true,
+	center = true,
+	size = "(monitor_w*0.6) (monitor_h*0.7)",
 })
 
 -- popups and dialogue
@@ -557,21 +537,24 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		class = "(codium|codium-url-handler|VSCodium) match:title negative:(.*codium.*|.*VSCodium.*)",
+		class = "(codium|codium-url-handler|VSCodium)",
+		title = "negative:(.*codium.*|.*VSCodium.*)",
 	},
 	float = true,
 })
 
 hl.window_rule({
 	match = {
-		class = "^(com.heroicgameslauncher.hgl)$ match:title negative:(Heroic Games Launcher)",
+		class = "^(com.heroicgameslauncher.hgl)$",
+		title = "negative:(Heroic Games Launcher)",
 	},
 	float = true,
 })
 
 hl.window_rule({
 	match = {
-		class = "^([Ss]team)$ match:title negative:^([Ss]team)$",
+		class = "^([Ss]team)$",
+		title = "negative:^([Ss]team)$",
 	},
 	float = true,
 })
@@ -652,16 +635,9 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		tag = "multimedia",
-	},
-	opacity = "0.94 0.86",
-})
-
-hl.window_rule({
-	match = {
 		tag = "file-manager",
 	},
-	opacity = "0.9 0.8",
+	opacity = "1.0 1.0",
 })
 
 hl.window_rule({
@@ -673,23 +649,9 @@ hl.window_rule({
 
 hl.window_rule({
 	match = {
-		tag = "settings",
+		class = "(xdg-desktop-portal-gtk)",
 	},
-	opacity = "0.8 0.7",
-})
-
-hl.window_rule({
-	match = {
-		tag = "viewer",
-	},
-	opacity = "0.82 0.75",
-})
-
-hl.window_rule({
-	match = {
-		tag = "wallpaper",
-	},
-	opacity = "0.9 0.7",
+	opacity = "1.0 1.0",
 })
 
 hl.window_rule({
@@ -713,42 +675,7 @@ hl.window_rule({
 	opacity = "0.9 0.8",
 })
 
-hl.window_rule({
-	match = {
-		title = "^(Picture-in-Picture)$",
-	},
-	opacity = "0.95 0.75",
-})
-
 -- SIZE
-hl.window_rule({
-	match = {
-		tag = "KooL_Cheat",
-	},
-	size = "(monitor_w*0.65) (monitor_h*0.9)",
-})
-
-hl.window_rule({
-	match = {
-		tag = "wallpaper",
-	},
-	size = "(monitor_w*0.7) (monitor_h*0.7)",
-})
-
-hl.window_rule({
-	match = {
-		tag = "settings",
-	},
-	size = "(monitor_w*0.7) (monitor_h*0.7)",
-})
-
-hl.window_rule({
-	match = {
-		class = "^([Ff]erdium)$",
-	},
-	size = "(monitor_w*0.6) (monitor_h*0.7)",
-})
-
 hl.window_rule({
 	match = {
 		class = "^(Bitwarden)$",
@@ -783,7 +710,12 @@ hl.window_rule({
 })
 
 -- DROPDOWN TERMINAL RULES
--- Natively open in special workspace
+-- Natively open in special workspace with vertical slide animation
+hl.workspace_rule({
+	workspace = "special:dropdown",
+	animation = "slidevert",
+})
+
 hl.window_rule({
 	name = "Dropdown-Terminal",
 	match = {
@@ -808,10 +740,6 @@ hl.layer_rule({
 
 hl.layer_rule({
 	blur = true,
-	match = { namespace = "quickshell:overview" },
-})
-
-hl.layer_rule({
 	ignore_alpha = 0.5,
 	match = { namespace = "quickshell:overview" },
 })
@@ -832,7 +760,7 @@ hl.window_rule({
 		title = "^(Picture-in-Picture)$",
 	},
 	float = true,
-	move = "72% 7%",
+	move = "(monitor_w*0.72) (monitor_h*0.07)",
 	opacity = "0.95 0.75",
 	pin = true,
 	keep_aspect_ratio = true,

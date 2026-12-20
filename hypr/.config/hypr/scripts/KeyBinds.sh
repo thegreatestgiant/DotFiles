@@ -12,13 +12,12 @@ fi
 
 # define the config files
 keybinds_conf="$HOME/.config/hypr/configs/Keybinds.lua"
-user_keybinds_conf="$HOME/.config/hypr/configs/Keybinds.lua"
 laptop_conf="$HOME/.config/hypr/configs/Laptops.lua"
 rofi_theme="$HOME/.config/hypr/rofi/config-keybinds.rasi"
 msg='☣️ NOTE ☣️: Clicking with Mouse or Pressing ENTER will have NO function'
 
-# collect raw bind lines (strip end-of-line comments) from available files
-files=("$keybinds_conf" "$user_keybinds_conf")
+# collect raw bind lines from available files
+files=("$keybinds_conf")
 [[ -f "$laptop_conf" ]] && files+=("$laptop_conf")
 
 # Parse binds using the python script for speed

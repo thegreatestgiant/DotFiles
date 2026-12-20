@@ -11,8 +11,10 @@ for _, a in ipairs({
 	{ leaf = "border",      enabled = true, speed = 1,  bezier = "liner" },
 	{ leaf = "borderangle", enabled = false, speed = 30, bezier = "liner",  style = "loop" },
 	{ leaf = "fade",        enabled = true, speed = 10, bezier = "default" },
-	{ leaf = "workspaces",  enabled = true, speed = 5,  bezier = "wind" },
-	{ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "wind", style = "slidevert" },
+	{ leaf = "workspaces",          enabled = true,  speed = 5,  bezier = "wind" },
+	{ leaf = "specialWorkspace",    enabled = true,  speed = 6,  bezier = "wind",   style = "slidefadevert -100%" },
+	{ leaf = "specialWorkspaceIn",  enabled = true,  speed = 6,  bezier = "wind",   style = "slidefadevert -100%" },
+	{ leaf = "specialWorkspaceOut", enabled = true,  speed = 8,  bezier = "winOut", style = "slidefadevert -100%" },
 }) do hl.animation(a) end
 
 hl.config({

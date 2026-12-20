@@ -16,11 +16,7 @@ end
 -- -----------------------------------------------------
 -- 🚀 APPLICATIONS & LAUNCHERS
 -- -----------------------------------------------------
-bind(
-	"ALT + SPACE",
-	"pkill rofi || true && rofi -show drun -modi drun,filebrowser,run,window -config ~/.config/hypr/rofi/config.rasi",
-	"app launcher"
-)
+bind("ALT + SPACE", "pkill rofi || true && rofi -show drun -modi drun,filebrowser,run,window -config ~/.config/hypr/rofi/config.rasi", "app launcher")
 bind(mainMod .. " + Return", term, "Open terminal")
 bind(mainMod .. " + E", files, "file manager")
 bind(mainMod .. " + B", 'env ELECTRON_OZONE_PLATFORM_HINT=wayland xdg-open "https://"', "open default browser")
@@ -47,34 +43,51 @@ bind(mainMod .. " + A", scriptsDir .. "/OverviewToggle.sh", "desktop overview")
 -- -----------------------------------------------------
 -- 🪟 WINDOW MANAGEMENT
 -- -----------------------------------------------------
-bind(mainMod .. " + Q", hl.dsp.window.close(), "close active window")
-bind(mainMod .. " + SHIFT + Q", function()
-	local win = hl.get_active_window()
-	if win and win.pid then
-		os.execute("kill -9 " .. tostring(win.pid))
+local function toggle_float_all()
+	local ws = hl.get_active_workspace()
+	if not ws then
+		return
 	end
-end, "Terminate active process natively")
+	local windows = ws:get_windows()
+	if not windows or #windows == 0 then
+		return
+	end
+	local any_tiled = false
+	for _, w in ipairs(windows) do
+		if not w.floating then
+			any_tiled = true
+			break
+		end
+	end
+	local action = any_tiled and "set" or "unset"
+	for _, w in ipairs(windows) do
+		hl.dispatch(hl.dsp.window.float({ action = action, window = w }))
+	end
+end
+
+bind(mainMod .. " + Q", hl.dsp.window.close(), "close active window")
+bind(mainMod .. " + SHIFT + Q", hl.dsp.window.kill(), "Terminate active process natively")
 bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }), "Float current window")
-bind(mainMod .. " + ALT + SPACE", "hyprctl dispatch workspaceopt allfloat", "Float all windows")
+bind(mainMod .. " + ALT + SPACE", toggle_float_all, "Float all windows")
 bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), "fullscreen")
 bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), "maximize window")
-bind(
-	mainMod .. " + O",
-	hl.dsp.window.set_prop({ prop = "opaque", value = "toggle", window = "active" }),
-	"toggle active window opacity"
-)
+bind(mainMod .. " + O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle", window = "active" }), "toggle active window opacity")
 -- TODO: Look into Pyprland scratchpads instead of Dropterminal.sh (https://hyprland-community.github.io/pyprland/scratchpads.html)
 bind(mainMod .. " + grave", scriptsDir .. "/Dropterminal.sh", "DropDown terminal")
 
 -- -----------------------------------------------------
 -- 🎯 FOCUS & NAVIGATION
 -- -----------------------------------------------------
+local function cycle_next_window()
+	hl.dispatch(hl.dsp.window.cycle_next({ next = true }))
+	hl.dispatch(hl.dsp.window.bring_to_top())
+end
+
 bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), "focus left")
 bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), "focus right")
 bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), "focus up")
 bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), "focus down")
-bind("ALT + tab", hl.dsp.window.cycle_next({ next = true }), "cycle next window")
-bind("ALT + tab", hl.dsp.window.bring_to_top(), "bring active to top")
+bind("ALT + tab", cycle_next_window, "cycle next window")
 
 -- -----------------------------------------------------
 -- 🏗️ LAYOUT CONTROLS (Master)
@@ -86,48 +99,32 @@ bind(mainMod .. " + SHIFT + Return", hl.dsp.layout("swapwithmaster"), "swap with
 -- -----------------------------------------------------
 -- 🖥️ WORKSPACE CONTROLS
 -- -----------------------------------------------------
+local function toggle_special_workspace()
+	if not hl.get_config("decoration.blur.special") then
+		hl.config({ decoration = { blur = { special = true } } })
+	end
+	hl.dispatch(hl.dsp.workspace.toggle_special(""))
+end
+
+local function move_active_workspace_to_monitor(dir)
+	local w = hl.get_active_workspace()
+	if w then
+		hl.dispatch(hl.dsp.workspace.move({ workspace = w.id, monitor = dir }))
+	end
+end
+
 bind(mainMod .. " + tab", hl.dsp.focus({ workspace = "m+1" }), "next workspace")
 bind(mainMod .. " + SHIFT + tab", hl.dsp.focus({ workspace = "m-1" }), "previous workspace")
-bind(mainMod .. " + U", function()
-	hl.config({ decoration = { blur = { special = true } } })
-	hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 6, bezier = "wind", style = "slidefadevert -100%" })
-	hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 6, bezier = "wind", style = "slidefadevert -100%" })
-	hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 8, bezier = "winOut", style = "slidefadevert -100%" })
-	hl.dispatch(hl.dsp.workspace.toggle_special(""))
-end, "toggle special workspace")
+bind(mainMod .. " + U", toggle_special_workspace, "toggle special workspace")
 bind(mainMod .. " + SHIFT + U", hl.dsp.window.move({ workspace = "special" }), "move to special workspace")
 bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), "next workspace")
 bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), "previous workspace")
 
 -- Monitor switching
-bind(mainMod .. " + CTRL + F9", function()
-	local w = hl.get_active_workspace()
-	if not w then
-		return
-	end
-	hl.dispatch(hl.dsp.workspace.move({ workspace = w.id, monitor = "l" }))
-end, "move workspace to left monitor")
-bind(mainMod .. " + CTRL + F10", function()
-	local w = hl.get_active_workspace()
-	if not w then
-		return
-	end
-	hl.dispatch(hl.dsp.workspace.move({ workspace = w.id, monitor = "r" }))
-end, "move workspace to right monitor")
-bind(mainMod .. " + CTRL + F11", function()
-	local w = hl.get_active_workspace()
-	if not w then
-		return
-	end
-	hl.dispatch(hl.dsp.workspace.move({ workspace = w.id, monitor = "u" }))
-end, "move workspace to up monitor")
-bind(mainMod .. " + CTRL + F12", function()
-	local w = hl.get_active_workspace()
-	if not w then
-		return
-	end
-	hl.dispatch(hl.dsp.workspace.move({ workspace = w.id, monitor = "d" }))
-end, "move workspace to down monitor")
+bind(mainMod .. " + CTRL + F9", function() move_active_workspace_to_monitor("l") end, "move workspace to left monitor")
+bind(mainMod .. " + CTRL + F10", function() move_active_workspace_to_monitor("r") end, "move workspace to right monitor")
+bind(mainMod .. " + CTRL + F11", function() move_active_workspace_to_monitor("u") end, "move workspace to up monitor")
+bind(mainMod .. " + CTRL + F12", function() move_active_workspace_to_monitor("d") end, "move workspace to down monitor")
 
 -- Numeric workspace switching (1-10)
 bind(mainMod .. " + code:10", hl.dsp.focus({ workspace = 1 }), "workspace 1")
@@ -165,18 +162,8 @@ bind(mainMod .. " + SHIFT + B", "pkill -SIGUSR1 waybar", "toggle waybar on/off")
 -- (Native alt-shift toggle handles keyboard layout now)
 
 -- Media & Hardware Keys
-bind(
-	"xf86audioraisevolume",
-	hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --inc"),
-	"volume up",
-	{ locked = true, repeating = true }
-)
-bind(
-	"xf86audiolowervolume",
-	hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --dec"),
-	"volume down",
-	{ locked = true, repeating = true }
-)
+bind("xf86audioraisevolume", hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --inc"), "volume up", { locked = true, repeating = true })
+bind("xf86audiolowervolume", hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --dec"), "volume down", { locked = true, repeating = true })
 bind("xf86AudioMicMute", hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --toggle-mic"), "toggle mic mute", { locked = true })
 bind("xf86Sleep", hl.dsp.exec_cmd("systemctl suspend"), "sleep", { locked = true })
 bind("xf86Rfkill", hl.dsp.exec_cmd(scriptsDir .. "/AirplaneMode.sh"), "airplane mode", { locked = true })
@@ -195,18 +182,10 @@ end
 -- -----------------------------------------------------
 -- 📏 RESIZE, MOVE, & SWAP (Mouse/Keyboard)
 -- -----------------------------------------------------
-bind(mainMod .. " + SHIFT + h", function()
-	move_or_resize("l", -50, 0)
-end, "move window to left monitor or resize left", { repeating = true })
-bind(mainMod .. " + SHIFT + l", function()
-	move_or_resize("r", 50, 0)
-end, "move window to right monitor or resize right", { repeating = true })
-bind(mainMod .. " + SHIFT + k", function()
-	move_or_resize("u", 0, -50)
-end, "move window to upper monitor or resize up", { repeating = true })
-bind(mainMod .. " + SHIFT + j", function()
-	move_or_resize("d", 0, 50)
-end, "move window to lower monitor or resize down", { repeating = true })
+bind(mainMod .. " + SHIFT + h", function() move_or_resize("l", -50, 0) end, "move window to left monitor or resize left", { repeating = true })
+bind(mainMod .. " + SHIFT + l", function() move_or_resize("r", 50, 0) end, "move window to right monitor or resize right", { repeating = true })
+bind(mainMod .. " + SHIFT + k", function() move_or_resize("u", 0, -50) end, "move window to upper monitor or resize up", { repeating = true })
+bind(mainMod .. " + SHIFT + j", function() move_or_resize("d", 0, 50) end, "move window to lower monitor or resize down", { repeating = true })
 
 hl.bind(mainMod .. " + CTRL + h", hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + CTRL + l", hl.dsp.window.move({ direction = "r" }))
@@ -218,23 +197,27 @@ hl.bind(mainMod .. " + ALT + l", hl.dsp.window.swap({ direction = "r" }))
 hl.bind(mainMod .. " + ALT + k", hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mainMod .. " + ALT + j", hl.dsp.window.swap({ direction = "d" }))
 
-bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), "move window")
-bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), "resize window")
+bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), "move window", { mouse = true })
+bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), "resize window", { mouse = true })
 
 -- -----------------------------------------------------
 -- 🔄 MODAL SUBMAPS
 -- -----------------------------------------------------
--- Resize Submap (Super + R)
-bind(mainMod .. " + R", function()
+local function open_resize_or_reboot()
 	local handle = io.popen("pidof hyprlock")
-	local result = handle:read("*a")
-	handle:close()
-	if result and result ~= "" then
-		os.execute("systemctl reboot")
+	local result = handle and handle:read("*a") or ""
+	if handle then
+		handle:close()
+	end
+	if result ~= "" then
+		hl.exec_cmd("systemctl reboot")
 	else
 		hl.dispatch(hl.dsp.submap("resize"))
 	end
-end, "resize submap or reboot if locked", { locked = true })
+end
+
+-- Resize Submap (Super + R)
+bind(mainMod .. " + R", open_resize_or_reboot, "resize submap or reboot if locked", { locked = true })
 hl.define_submap("resize", function()
 	bind("h", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), nil, { repeating = true })
 	bind("l", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), nil, { repeating = true })
@@ -257,16 +240,16 @@ hl.define_submap("move", function()
 	hl.bind("l", hl.dsp.window.move({ direction = "r" }))
 	hl.bind("k", hl.dsp.window.move({ direction = "u" }))
 	hl.bind("j", hl.dsp.window.move({ direction = "d" }))
-	hl.bind(1, hl.dsp.window.move({ workspace = 1 }))
-	hl.bind(2, hl.dsp.window.move({ workspace = 2 }))
-	hl.bind(3, hl.dsp.window.move({ workspace = 3 }))
-	hl.bind(4, hl.dsp.window.move({ workspace = 4 }))
-	hl.bind(5, hl.dsp.window.move({ workspace = 5 }))
-	hl.bind(6, hl.dsp.window.move({ workspace = 6 }))
-	hl.bind(7, hl.dsp.window.move({ workspace = 7 }))
-	hl.bind(8, hl.dsp.window.move({ workspace = 8 }))
-	hl.bind(9, hl.dsp.window.move({ workspace = 9 }))
-	hl.bind(0, hl.dsp.window.move({ workspace = 10 }))
+	hl.bind("1", hl.dsp.window.move({ workspace = 1 }))
+	hl.bind("2", hl.dsp.window.move({ workspace = 2 }))
+	hl.bind("3", hl.dsp.window.move({ workspace = 3 }))
+	hl.bind("4", hl.dsp.window.move({ workspace = 4 }))
+	hl.bind("5", hl.dsp.window.move({ workspace = 5 }))
+	hl.bind("6", hl.dsp.window.move({ workspace = 6 }))
+	hl.bind("7", hl.dsp.window.move({ workspace = 7 }))
+	hl.bind("8", hl.dsp.window.move({ workspace = 8 }))
+	hl.bind("9", hl.dsp.window.move({ workspace = 9 }))
+	hl.bind("0", hl.dsp.window.move({ workspace = 10 }))
 	bind("escape", hl.dsp.submap("reset"))
 	bind(mainMod .. " + D", hl.dsp.submap("reset"))
 end)

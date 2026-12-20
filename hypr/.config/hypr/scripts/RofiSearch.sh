@@ -3,7 +3,7 @@
 # For Searching via web browsers
 
 # Define the path to the config file
-config_file=$HOME/.config/hypr/configs/ENVariables.conf
+config_file=$HOME/.config/hypr/configs/ENVariables.lua
 
 # Check if the config file exists
 if [[ ! -f "$config_file" ]]; then
@@ -11,8 +11,8 @@ if [[ ! -f "$config_file" ]]; then
     exit 1
 fi
 
-# Process the config file in memory, removing the $ and fixing spaces
-config_content=$(sed 's/\$//g' "$config_file" | sed 's/ = /=/')
+# Extract variable assignments safely without executing Lua calls
+config_content=$(grep -E '^[[:space:]]*(edit|term|files|Search_Engine)[[:space:]]*=' "$config_file" | sed 's/[[:space:]]*=[[:space:]]*/=/')
 
 # Source the modified content directly from the variable
 eval "$config_content"

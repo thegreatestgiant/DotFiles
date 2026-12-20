@@ -5,9 +5,9 @@
 # Modify this config file for default terminal and EDITOR
 config_file="$HOME/.config/hypr/configs/ENVariables.lua"
 
-tmp_config_file=$(mktemp)
-sed -e 's/--.*$//' -e 's/ = /=/g' -e '/^---/d' "$config_file" | grep -v '^\s*$' > "$tmp_config_file"
-source "$tmp_config_file"
+if [[ -f "$config_file" ]]; then
+    eval "$(grep -E '^[[:space:]]*(edit|term|files|Search_Engine)[[:space:]]*=' "$config_file" | sed 's/[[:space:]]*=[[:space:]]*/=/')"
+fi
 # ##################################### #
 
 # variables

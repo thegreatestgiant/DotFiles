@@ -1,5 +1,13 @@
 local scriptsDir = os.getenv("HOME") .. "/.config/hypr/scripts"
 
+local function adjust_zoom(multiplier)
+	local factor = tonumber(hl.get_config("cursor.zoom_factor")) or 1.0
+	if factor < 1.0 then
+		factor = 1.0
+	end
+	hl.config({ cursor = { zoom_factor = math.max(1.0, factor * multiplier) } })
+end
+
 hl.gesture({
 	fingers = 3,
 	direction = "horizontal",
@@ -10,9 +18,7 @@ hl.gesture({
 	fingers = 4,
 	direction = "up",
 	action = function()
-		hl.exec_cmd(
-			"hyprctl keyword cursor:zoom_factor \"$(hyprctl getoption cursor:zoom_factor | awk 'NR==1 {factor = $2; if (factor < 1) {factor = 1}; print factor * 1.5}')\""
-		)
+		adjust_zoom(1.5)
 	end,
 })
 
@@ -20,9 +26,7 @@ hl.gesture({
 	fingers = 4,
 	direction = "down",
 	action = function()
-		hl.exec_cmd(
-			"hyprctl keyword cursor:zoom_factor \"$(hyprctl getoption cursor:zoom_factor | awk 'NR==1 {factor = $2; if (factor < 1) {factor = 1}; print factor / 1.5}')\""
-		)
+		adjust_zoom(1 / 1.5)
 	end,
 })
 
@@ -69,7 +73,7 @@ hl.config({
 		},
 		tablet = {
 			transform = 0,
-			left_handed = 0,
+			left_handed = false,
 		},
 	},
 	gestures = {
@@ -83,7 +87,7 @@ hl.config({
 	},
 	misc = {
 		disable_hyprland_logo = true,
-		-- vfr = true
+		-- debug.vfr defaults to true in Hyprland 0.57
 		vrr = 0,
 		mouse_move_enables_dpms = false,
 		enable_swallow = false,

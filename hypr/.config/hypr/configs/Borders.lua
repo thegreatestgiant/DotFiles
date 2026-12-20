@@ -43,7 +43,7 @@ hl.config({
 		gaps_out = 8,
 		col = {
 			active_border = random_rainbow(),
-			inactive_border = c.color10,
+			inactive_border = c.color10 or "rgba(595959aa)",
 		},
 	},
 	decoration = {
@@ -58,8 +58,8 @@ hl.config({
 			enabled = true,
 			range = 3,
 			render_power = 1,
-			color = c.color12,
-			color_inactive = c.color10,
+			color = c.color12 or "rgba(1a1a1aee)",
+			color_inactive = c.color10 or "rgba(1a1a1a88)",
 		},
 		blur = {
 			enabled = true,
@@ -73,11 +73,11 @@ hl.config({
 	},
 	group = {
 		col = {
-			border_active = c.color15,
+			border_active = c.color15 or "rgba(ffffffff)",
 		},
 		groupbar = {
 			col = {
-				active = c.color0,
+				active = c.color0 or "rgba(333333aa)",
 			},
 		},
 	},
