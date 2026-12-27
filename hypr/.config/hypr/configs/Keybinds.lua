@@ -30,7 +30,7 @@ bind("F12", "rog-control-center", "Open the G-Helper Equiv")
 bind(mainMod .. " + SHIFT + SLASH", scriptsDir .. "/KeyHints.sh", "help / cheat sheet")
 bind(mainMod .. " + ALT + R", scriptsDir .. "/Refresh.sh", "refresh bar and menus")
 bind(mainMod .. " + period", scriptsDir .. "/RofiEmoji.sh", "emoji menu")
-bind(mainMod .. " + S", scriptsDir .. "/RofiSearch.sh", "web search")
+-- (SUPER + S is defined below with lock-screen poweroff support)
 bind(mainMod .. " + V", scriptsDir .. "/ClipManager.sh", "clipboard manager")
 bind(mainMod .. " + C", scriptsDir .. "/RofiCalc.sh", "calculator")
 bind(mainMod .. " + W", scriptsDir .. "/WallpaperSelect.sh", "select wallpaper")
@@ -203,21 +203,35 @@ bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), "resize window", { mouse
 -- -----------------------------------------------------
 -- 🔄 MODAL SUBMAPS
 -- -----------------------------------------------------
-local function open_resize_or_reboot()
+local function is_hyprlock_running()
 	local handle = io.popen("pidof hyprlock")
 	local result = handle and handle:read("*a") or ""
 	if handle then
 		handle:close()
 	end
-	if result ~= "" then
+	return result ~= ""
+end
+
+local function open_resize_or_reboot()
+	if is_hyprlock_running() then
 		hl.exec_cmd("systemctl reboot")
 	else
 		hl.dispatch(hl.dsp.submap("resize"))
 	end
 end
 
--- Resize Submap (Super + R)
+local function open_search_or_poweroff()
+	if is_hyprlock_running() then
+		hl.exec_cmd("systemctl poweroff")
+	else
+		hl.exec_cmd(scriptsDir .. "/RofiSearch.sh")
+	end
+end
+
+-- Resize Submap (Super + R) / Reboot if locked
 bind(mainMod .. " + R", open_resize_or_reboot, "resize submap or reboot if locked", { locked = true })
+-- Web Search (Super + S) / Poweroff if locked
+bind(mainMod .. " + S", open_search_or_poweroff, "web search or poweroff if locked", { locked = true })
 hl.define_submap("resize", function()
 	bind("h", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), nil, { repeating = true })
 	bind("l", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), nil, { repeating = true })
